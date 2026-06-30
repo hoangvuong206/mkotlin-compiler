@@ -102,6 +102,8 @@ When the return type annotation is omitted, it is inferred from the `return` sta
 
 The character set of MKotlin is extended ASCII (characters with code points 0–255). Blank (`' '`), tab (`'\t'`), form feed (the ASCII FF, `'\f'`), carriage return (the ASCII CR, `'\r'`) and newline (the ASCII LF, `'\n'`) are whitespace characters. The `'\n'` is used as the newline character in MKotlin.
 
+Although newline is listed among whitespace characters for line-numbering purposes, the parser treats `NEWLINE` as a **significant token** (similar to Python), not as skippable layout in every context. Blank, tab, and form feed are insignificant and are skipped by the lexer; newline is not skipped globally and may appear only where the grammar allows it (see [Newlines and Layout](#newlines-and-layout)).
+
 This definition of lines can be used to determine the line numbers produced by an MKotlin compiler.
 
 ### Statement Termination
@@ -114,6 +116,41 @@ For example, both of the following are valid:
     val y = 20
 
     val x = 10; val y = 20
+
+### Newlines and Layout
+
+In MKotlin, newline (`\n`) is a **significant token** for the parser: it separates statements and may appear only where the grammar allows it. Space, tab, and form feed are insignificant and are skipped by the lexer.
+
+A newline is **not** universal “insignificant whitespace” before `{`. Whether a newline may appear immediately before an opening brace depends on the construct:
+
+| **Construct** | **Newline before `{`?** | **Example** |
+| --- | --- | --- |
+| Function body | **No** — `{` must follow `)` or `: <return_type>` on the same logical header | `fun main() { }` ✓; `fun main()\n{ }` ✗ |
+| `if` / `while` / `for` body (block) | **Yes** — optional newlines may appear before the body `<statement>` | `if (a)\n{ ... }` ✓ |
+| `when { ... }` | **No** — `{` must follow `when` or `when (<expr>)` directly | `when (x) { }` ✓; `when (x)\n{ }` ✗ |
+| Block internals | **Yes** — `{` may be followed by newlines; statements inside are separated by newlines or `;` | `{\n  val x = 1\n}` ✓ |
+
+**Rule of thumb:** if the grammar expects a `<statement>` or `<block>` next, optional newlines are allowed; if it expects `{` as the immediate continuation of a declaration header (`fun ...`, `when ...`), they are not.
+
+For example:
+
+    fun main() {
+        printInt(1)
+    }                          // valid
+
+    fun main()
+    {
+        printInt(1)
+    }                          // invalid: syntax error at newline before `{`
+
+    if (a > 0) {
+        printInt(1)
+    }                          // valid
+
+    if (a > 0)
+    {
+        printInt(1)
+    }                          // valid
 
 ### Comment
 
