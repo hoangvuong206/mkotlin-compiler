@@ -682,7 +682,11 @@ Where:
 
 Each guard must have type **Boolean**; the first `true` guard's statement executes.
 
-For both forms, the right-hand side of `->` is a single statement (commonly a block). At most one `else` branch is allowed.
+For both forms, the right-hand side of `->` is a single statement (commonly a block). At most one `else` branch is allowed. The branch list may be **empty** — a `when` with no branches (and no `else`) is valid syntax and has no effect:
+
+    when (a) { }              // valid: empty when statement
+
+This differs from **when expression** (see [When Expression](#when-expression)), where every branch must produce a value of the same type and an `else` branch is required.
 
 For example:
 
